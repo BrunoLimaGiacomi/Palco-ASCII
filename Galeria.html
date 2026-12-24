@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>18 faixas • Prévias</title>
+<style>
+*{box-sizing:border-box}
+body{--ink:#81efd6;--hot:#ffbd59;background:#090b12;color:#f4f2ec;font:15px "Segoe UI",sans-serif;margin:0}
+button,select{cursor:pointer;color:inherit;font:inherit}
+body,button,select{font-variant-numeric:tabular-nums}
+header{border-bottom:1px solid #292d3a;padding:20px 4%;display:flex;align-items:center;justify-content:space-between;gap:24px}
+small,code,.label,b,.tag{font:600 13px Consolas,monospace}
+header b{letter-spacing:.1em;color:var(--ink)}
+main{display:grid;grid-template-columns:258px minmax(0,1fr);max-width:1900px;margin:auto}
+nav{padding:15px 12px;border-right:1px solid #292d3a}
+nav button{font-size:14px;display:flex;align-items:center;gap:12px;text-align:left;line-height:1.2;background:none;border:1px solid transparent;width:100%;padding:10px 8px;border-radius:5px}
+button:hover{background:#171c28}
+nav b{font-weight:400;color:#8d96a8}
+nav button.active{border-color:var(--ink);color:var(--ink);background:#141b24}
+nav button.active b,.tag{color:var(--ink)}
+section{padding:40px 4% 22px}
+h1{font:600 clamp(29px,3vw,51px)/1.15 "Segoe UI",sans-serif;letter-spacing:-.03em;margin:12px 0}
+p{color:#bcc3ce;margin:8px 0 25px;line-height:1.6}
+.buttons{display:flex;gap:8px}
+.buttons button,select{background:#111622;padding:8px 14px;border:1px solid #444b5c;border-radius:6px}
+.buttons button:hover{border-color:var(--ink)}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+figure{margin:0;min-width:0}
+figcaption,.summary{display:flex;align-items:center;justify-content:space-between;gap:8px}
+figcaption{padding:10px 0 14px}
+figcaption b{color:var(--hot);font-size:15px}
+a{font-size:14px;color:#c4cddd;text-underline-offset:4px}
+img{display:block;object-fit:contain;width:100%;aspect-ratio:12/7;background:#070811;border:1px solid #2f3545;border-radius:6px}
+summary{cursor:pointer}
+aside{margin-top:26px;padding:18px 0;border-top:1px solid #292d3a;line-height:2;color:#c3c9d8}
+kbd{background:#1a1f2e;color:white;padding:3px 7px;border-radius:4px;margin-right:4px}
+details{margin-top:18px}
+code{color:var(--ink)}
+select{display:none}
+@media(max-width:1120px){#pair{grid-template-columns:1fr}section{padding-top:22px}}
+@media(max-width:820px){nav{display:none}main{display:block}select{display:block;max-width:100%}header{flex-wrap:wrap;gap:12px}.buttons button{padding:9px}header small{display:none}}
+</style>
+<header><b>♫ &nbsp; MÚSICAS / PRÉVIAS</b><small id="stats"></small><select aria-label="Faixa"></select></header>
+<main><nav aria-label="Músicas"></nav>
+<section>
+<div class="summary"><span class="tag" id="info"></span>
+<div class="buttons"><button id="prev" aria-label="Faixa anterior">←</button><button id="next" aria-label="Próxima faixa">→</button></div></div>
+<h1></h1><p id="description"></p>
+<div id="pair"></div>
+<aside>
+Para tocar a música completa, abra a pasta da versão escolhida e execute <code id="cmd"></code> ou <code id="exe"></code>. No CMD, pressione Enter.<br>
+<kbd>Espaço</kbd> pausar &nbsp; <kbd>←</kbd><kbd>→</kbd> 5 segundos &nbsp; <kbd>PgUp</kbd><kbd>PgDn</kbd> mudar de cena &nbsp; <kbd>Esc</kbd> sair
+<details><summary>Sobre as prévias</summary>Os GIFs mostram quatro trechos curtos de cada animação, sem áudio. Para ampliar, clique na imagem. Os MP3 ficam ao lado dos executáveis e precisam permanecer nas respectivas pastas.</details>
+</aside></section></main>
+<script>
+const list=[{"time": 324.76444444444445, "ink": "93ddff", "hot": "ffc985", "name": "魔王", "chapters": 12, "desc": "Um cavaleiro atravessa o salão de um rei. Quando o trono se desfaz, um lírio sobrevive entre as ruínas."}, {"time": 352.18721088435376, "ink": "8cfaff", "hot": "ffe886", "name": "footwalker", "chapters": 13, "desc": "Um par de botas na neve, uma travessia pelo mar e uma viagem até a Lua. Um cristal leva a voz de quem ficou."}, {"time": 428.9059410430839, "ink": "87efff", "hot": "ffe2a0", "name": "Answers", "chapters": 14, "desc": "O coro pergunta e a terra responde. Uma semente atravessa o desastre e volta a florescer."}, {"time": 384.39328798185943, "ink": "6ed9ff", "hot": "fff4a6", "name": "Shadowbringers", "chapters": 13, "desc": "Um viajante aceita o machado da própria sombra para devolver a noite ao mundo."}, {"time": 451.6150566893424, "ink": "79e9ff", "hot": "ffd987", "name": "To the Edge", "chapters": 15, "desc": "Um relógio insiste em voltar à hora da queda de uma cidade. Um visitante tenta quebrar o ciclo."}, {"time": 335.79392290249433, "ink": "8bffff", "hot": "ffdba2", "name": "忘却の此方 - 希望の園エデン共鳴編", "chapters": 12, "desc": "Uma patinadora atravessa o gelo atrás do próprio reflexo. Cada volta abre outra fissura no espelho."}, {"time": 424.14585034013606, "ink": "73dbea", "hot": "ffb93d", "name": "Revolutions", "chapters": 14, "desc": "A fita de uma despedida acompanha uma marcha, a queda dos portões e o regresso ao campo."}, {"time": 342.3419501133787, "ink": "91ddff", "hot": "ffdc8a", "name": "Dragonsong", "chapters": 12, "desc": "Um dragão faz um pacto com uma viajante. A melodia de uma harpa resiste a uma guerra entre os dois povos."}, {"time": 264.60154195011336, "ink": "51efff", "hot": "ffe091", "name": "MOBIUSCRISIS", "chapters": 11, "desc": "As mãos que a multidão aplaude são as mesmas que ela decide acorrentar. Uma escultura nasce outra vez."}, {"time": 222.01614512471656, "ink": "24ecff", "hot": "ffd13d", "name": "RAISON DETRE", "chapters": 10, "desc": "Uma artista procura cores nos rostos da cidade. Quando a pintura ganha vida, uma ave escapa da moldura."}, {"time": 248.0457142857143, "ink": "81fbf0", "hot": "ffe4a4", "name": "Tempest-tost", "chapters": 10, "desc": "Uma conversa se perde entre rumores e interferência. Uma carta tenta atravessar a tempestade."}, {"time": 286.0103401360544, "ink": "6cdfec", "hot": "f5be72", "name": "And REMNANT", "chapters": 11, "desc": "Uma cidade desaba. Uma pessoa guarda retratos e cartas num baú e leva um pouco de casa consigo."}, {"time": 179.2580498866213, "ink": "7ff8e6", "hot": "ffeeac", "name": "Manalan Mailla", "chapters": 9, "desc": "Uma cantora segue um cervo até o rio dos mortos. Seu canto abre uma passagem no gelo."}, {"time": 365.3761451247166, "ink": "59e1ff", "hot": "ffd595", "name": "Everflow", "chapters": 13, "desc": "Do convés às nuvens, uma formação perde o contato pelo rádio e procura um caminho de volta."}, {"time": 464.67773242630386, "ink": "7fd9ff", "hot": "ffe09d", "name": "Hortus Regis Alti", "chapters": 16, "desc": "Dois pilotos disputam o céu em torno de um jardim suspenso. Pétalas atravessam os rastros dos jatos."}, {"time": 249.85687074829931, "ink": "6cdbdb", "hot": "f3d88a", "name": "Yötön Yö", "chapters": 10, "desc": "Sob o sol da meia-noite, uma máquina de escrever altera o destino de uma cabana à beira do lago."}, {"time": 157.18603174603174, "ink": "21ffda", "hot": "ffd84b", "name": "Cicadas", "chapters": 10, "desc": "Uma cigarra rompe a casca e enfrenta uma cidade de telas e circuitos com o ruído das asas."}, {"time": 244.13460317460317, "ink": "7deee0", "hot": "ffc672", "name": "Salt Pepper Birds and the Thought Police", "chapters": 12, "desc": "Da mesa à cela, um poeta encontra um jeito de fazer suas palavras atravessarem as grades."}], el=q=>document.querySelector(q),two=n=>String(n).padStart(2,'0');
+let pos=0;
+const length=list.reduce((a,b)=>a+Math.round(b.time),0);
+el('#stats').textContent='18 FAIXAS  /  36 VERSÕES  /  '+Math.floor(length/3600)+'H '+two(Math.floor(length/60)%60)+'MIN';
+list.forEach((track,j)=>{
+ let b=document.createElement('button');
+ b.innerHTML='<b>'+two(j+1)+'</b><span>'+track.name+'</span>';
+ b.onclick=()=>show(j);el('nav').append(b);
+ el('select').add(new Option(track.name,j))
+});
+function show(j){
+ pos=(j+list.length)%list.length;
+ let {name,ink,hot,time,desc,chapters}=list[pos];
+ document.body.style.setProperty('--ink','#'+ink);document.body.style.setProperty('--hot','#'+hot);
+ document.querySelectorAll('nav button').forEach((b,i)=>b.classList.toggle('active',i===pos));
+ el('select').value=pos;
+ el('h1').textContent=name;
+ el('#info').textContent=two(pos+1)+' / 18   •   '+Math.floor(time/60)+' min '+two(Math.floor(time)%60)+' s   •   '+chapters+' cenas';
+ el('#description').textContent=desc;
+ el('#cmd').textContent=name+'.cmd';el('#exe').textContent=name+'.exe';
+ el('#pair').replaceChildren();
+ for(let [folder,label] of [['C#','C#  /  CMD'],['Python','PYTHON  /  PYGAME']]){
+   let path='./'+encodeURIComponent(name)+'/'+encodeURIComponent(folder)+'/';
+   let panel=document.createElement('figure');
+   panel.innerHTML='<figcaption><b>'+label+'</b><a href="'+path+'">Abrir pasta ↗</a></figcaption><a href="'+path+'Previa.gif"><img alt="Prévia em '+folder+'" src="'+path+'Previa.gif"></a>';
+   el('#pair').append(panel)
+ }
+}
+el('#prev').onclick=()=>show(pos-1);el('#next').onclick=()=>show(pos+1);
+el('select').onchange=e=>show(Number(e.target.value));
+document.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')show(pos+1);if(e.key==='ArrowLeft')show(pos-1)});
+show(0)
+</script></html>
