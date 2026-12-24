@@ -96,26 +96,29 @@ def cosmos(p: Painter, key: str, t: float, progress: float, level: float) -> Non
                 p.glyph("01#!"[j],x,y,int(13+18*z),ink)
         p.text("!",640,310,36,WHITE)
     else:
-        eclipse(p,t,progress,level)
+        eclipse(p,t,progress,level, key == "eclipse" and t > 190)
 
 
-def eclipse(p: Painter, t: float, progress: float, level: float) -> None:
+def eclipse(p: Painter, t: float, progress: float, level: float, unwind: bool = False) -> None:
+    """Collapse at 2:20, then an unmistakable reverse-unwind near the ending."""
     r = 63+64*sin(progress*pi)+10*level
     for i,(u,v,w) in enumerate(DUST):
         distance = r+7+u*u*375
-        a = v*tau+t*190/distance
+        a = v*tau+t*190/distance * (-1 if unwind else 1)
         x = distance*cos(a)
         y = distance*sin(a)*.18-x*.18+(w-.5)*19
         if sin(a)<0:
             y -= (r+9)*max(0,1-(x/(r*1.5))**2)**1.6
-        c = WHITE if u < .12 else GOLD if u<.45 else PINK if u<.7 else VIOLET
+        c = WHITE if u < .12 else MINT if unwind and u < .45 else GOLD if u<.45 else PINK if u<.7 else VIOLET
         if i%4:
             p.dot(c,640+x,310+y,1+int(w*2))
         else:
             p.glyph(".:+*01"[i%6],640+x,310+y,12,c)
     pg.draw.circle(p.screen,(0,0,5),(640,310),r)
-    pg.draw.circle(p.screen,WHITE,(640,310),r,3)
+    pg.draw.circle(p.screen,MINT if unwind else WHITE,(640,310),r,3)
     pg.draw.circle(p.screen,GOLD,(640,310),r+5,1)
     for i in range(60):
         a = i*tau/60+t
-        p.glyph("+",640+(r+12)*cos(a),310+(r+12)*sin(a),9,PINK)
+        p.glyph("<" if unwind else "+",640+(r+12)*cos(a),310+(r+12)*sin(a),9,MINT if unwind else PINK)
+    if unwind:
+        p.text("UNWIND // MEMORY REVERSED",640,486,17,MINT)

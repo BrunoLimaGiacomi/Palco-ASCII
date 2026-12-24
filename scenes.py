@@ -71,6 +71,44 @@ def waves(p: Painter, t: float, level: float) -> None:
 
 
 def heart(p: Painter, key: str, t: float, progress: float, level: float) -> None:
+    """Four emotional states, rather than one heart recoloured for every refrain.
+
+    The broken-heart clock at 1:53 deliberately keeps the original silhouette:
+    it is the visual landmark used by the jump button.
+    """
+    if key == "union":
+        # Two independent signals braid together before resolving into one heart.
+        for side, ink, phase in ((-1, CYAN, 0), (1, PINK, pi)):
+            for i in range(74):
+                a = tau*i/74 + t*1.35*side + phase
+                r = 72 + 19*sin(3*a+t*2)
+                x = 640 + side*105*(1-progress) + r*cos(a)
+                y = 310 + r*.58*sin(a)
+                p.glyph("o+."[i % 3], x, y, 13, ink)
+        p.line(WHITE, (455,310), (825,310), 2)
+        p.text("ME  <====>  YOU",640,452,18,GOLD)
+        return
+    if key == "restore":
+        # A reverse particle storm: fragments converge into an outlined memory.
+        for i,(u,v,w) in enumerate(DUST[:520]):
+            a = tau*u + t*.35
+            far = 480*(1-progress)**1.7*v
+            x = 640 + cos(a)*far + sin(t*3+w*9)*7
+            y = 310 + sin(a)*far*.64
+            p.glyph(".:+@"[i % 4],x,y,12, CYAN if i%2 else PINK)
+        p.text("RESTORE / YOU",640,469,18,MINT)
+        # fall through to the stable, readable heart in the centre
+        key = "heart"
+    if key == "answer":
+        # A query-result heart: signal lines enter and a warm answer propagates.
+        for i in range(9):
+            y = 170+i*35
+            p.line(CYAN,(110,y),(400,y),2)
+            p.glyph(">",390+(t*90+i*31)%42,y,16,WHITE)
+            p.line(PINK,(880,y),(1170,y),2)
+            p.glyph("<",890+(t*90+i*29)%42,y,16,WHITE)
+        p.text("return  love",640,470,20,GOLD)
+        key = "heart"
     split = key == "break"
     crack = 125*progress if split else 0.
     scatter = 0.
@@ -102,11 +140,14 @@ def heart(p: Painter, key: str, t: float, progress: float, level: float) -> None
         p.text("[ YOU ]" if progress<.8 else "[ --- ]",1017+crack,225,20,PINK)
 
 
-def eye(p: Painter, t: float, fault: bool) -> None:
+def eye(p: Painter, key: str, t: float) -> None:
+    fault = key == "fault"
+    god = key == "eye" and 83.5 < t < 88.3
+    query = key == "eye" and t > 179
     if fault:
         rain(p,t,True)
     aperture = 1-.94*max(0,cos(t*2.9))**26
-    center = 640+78*sin(2*t)
+    center = 640+78*sin(2*t) if not god else 640
     for i in range(-42,43):
         x = 10*i
         h = (1-(i/42)**2)*164*aperture
@@ -118,17 +159,42 @@ def eye(p: Painter, t: float, fault: bool) -> None:
             if r < 46 or (r > 125 and (j+i)%4):
                 continue
             shift = sin(t*30+j)*42 if fault and j%4 == 0 else 0
-            c = (RED if fault else CYAN) if r<125 else (91,49,131)
+            c = (RED if fault else GOLD if god else CYAN) if r<125 else (91,49,131)
             if r<82:
                 c = GOLD if fault else PINK
             p.glyph("@#+:."[int(t*7+r*.12)%5],640+x+shift,310+y,15,c)
-    p.text("!" if fault else "+",center,310,44,GOLD)
+    if god:
+        # A watchful halo makes the "only GOD" reprise narratively distinct.
+        for i in range(42):
+            a = tau*i/42-t*.22
+            p.glyph("+",640+225*cos(a),310+184*sin(a),15,GOLD if i%3 else WHITE)
+        p.text("[ ROOT ]",640,506,18,GOLD)
+    elif query:
+        for i in range(5):
+            x = 235+i*202
+            p.line(MINT,(x,126),(x,164),2)
+            p.text("?",x,145,24,MINT)
+        p.text("QUERY / RESPONSE",640,506,18,MINT)
+    p.text("!" if fault else "?" if query else "+",center,310,44,GOLD)
     if fault:
         p.text("E_ARGUMENT",247,154,22,RED)
         p.text("ACCESS DENIED",1044,477,22,RED)
 
 
-def cage(p: Painter, t: float, progress: float) -> None:
+def cage(p: Painter, key: str, t: float, progress: float) -> None:
+    late = t > 186
+    if late:
+        # The ending cage is a closing hexadecimal lock rather than the first cell.
+        r = 255*(1-.45*progress)
+        for ring in range(4):
+            pts=[]
+            for i in range(7):
+                a = tau*i/7+t*.16*(1 if ring%2 else -1)
+                pts.append((640+(r-ring*39)*cos(a),310+(r-ring*39)*sin(a)*.62))
+            pg.draw.polygon(p.screen, (PINK,CYAN,VIOLET,GOLD)[ring], pts, 2)
+        p.text("LOCKED",640,310,46,WHITE)
+        p.text("while (true) { love(); }",640,474,17,PINK)
+        return
     for i in range(30):
         a = i*tau/30+t*.68
         x = 640+195*cos(a)
@@ -142,7 +208,7 @@ def cage(p: Painter, t: float, progress: float) -> None:
     p.text(" (o) ",640,268,36,WHITE)
     p.text("/|\\",640,310,36,WHITE)
     p.text("/ \\",640,352,36,WHITE)
-    p.text("[ ME ]",640,395,19,GOLD)
+    p.text("[ ME ]" if key == "cage" else "[ ME : LOCKED ]",640,395,19,GOLD)
     for i in range(23):
         p.dot(shade(PINK,1-i/25),906+222*progress-8*i,290-160*progress+13*sin(t*6-i*.3),2)
     p.text("YOU",955+222*progress,290-160*progress,24,PINK)
@@ -155,10 +221,12 @@ def execution(p: Painter, key: str, t: float, age: float) -> None:
         delay = age%.435
     final = key == "final"
     scale = 1-exp(-4*delay)
+    # The opening execution is a hostile radial command.  The final execution
+    # becomes a calm terminal event horizon instead of replaying that command.
     for i,(u,v,w) in enumerate(DUST[:1600 if final else 440]):
         a = tau*u+.2*n
         r = 65+v*(780 if final else 520)*scale
-        c = (GOLD,PINK,CYAN,WHITE)[i%4] if final else (RED,PINK,GOLD)[i%3]
+        c = (MINT,CYAN,WHITE,GOLD)[i%4] if final else (RED,PINK,GOLD)[i%3]
         x,y = cos(a)*r,sin(a)*r
         if i%3:
             p.line(shade(c,.34+w*.65),(640+x,310+y),(640+x*1.12,310+y*1.12))
@@ -167,15 +235,24 @@ def execution(p: Painter, key: str, t: float, age: float) -> None:
     for i in range(12):
         a = tau*i/12-pi/2
         p.text(f"{i+1:02}",640+204*cos(a),310+202*sin(a),20, GOLD if i<n else DIM)
-    pg.draw.circle(p.screen,RED,(640,310),175,2)
+    pg.draw.circle(p.screen,MINT if final else RED,(640,310),175,2)
     if key == "count" and age<2.72:
         p.text(str(min(6,1+int(age/.435))),640,310,135,WHITE)
     else:
-        for side in (-1,1):
-            p.line(RED,(640-113*side,197),(640+113*side,423),12)
-            p.line(WHITE,(640-113*side,197),(640+113*side,423),2)
-        pg.draw.rect(p.screen,(15,6,24),(472,278,336,64))
-        p.text("EXECUTE",640,310,58,WHITE)
+        if final:
+            # A final gate closes vertically, with a small exit cursor beyond it.
+            for x,ink in ((498,CYAN),(782,MINT)):
+                p.line(ink,(x,166),(x,454),7)
+                p.glyph("|",x,310+sin(t*9+x)*14,28,WHITE)
+            pg.draw.rect(p.screen,(5,20,27),(448,269,384,82),border_radius=7)
+            p.text("EXECUTE // 0",640,310,42,WHITE)
+            p.text("PROCESS EXIT",640,463,17,MINT)
+        else:
+            for side in (-1,1):
+                p.line(RED,(640-113*side,197),(640+113*side,423),12)
+                p.line(WHITE,(640-113*side,197),(640+113*side,423),2)
+            pg.draw.rect(p.screen,(15,6,24),(472,278,336,64))
+            p.text("EXECUTE",640,310,58,WHITE)
 
 
 def draw(p: Painter, cue: Cue, t: float, age: float, progress: float, level: float) -> float:
@@ -191,13 +268,19 @@ def draw(p: Painter, cue: Cue, t: float, age: float, progress: float, level: flo
     elif key in {"boot","objects","memory","server"}:
         boot(p,key,t,progress,level)
     elif key in {"eye","fault"}:
-        eye(p,t,key=="fault")
+        eye(p,key,t)
     elif key == "pulse":
         waves(p,t,level)
     elif key in {"heart","break","shatter","union"}:
-        heart(p,"heart" if key=="union" else key,t,progress,level)
+        # Later reprises take on a new role without moving a single cue.
+        mode = key
+        if key == "heart" and 168 < t < 172:
+            mode = "restore"
+        elif key == "heart" and t > 181:
+            mode = "answer"
+        heart(p,mode,t,progress,level)
     elif key == "cage":
-        cage(p,t,progress)
+        cage(p,key,t,progress)
     elif key in {"execute","final","count"}:
         execution(p,key,t,age)
     elif key == "swarm":

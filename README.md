@@ -4,7 +4,7 @@ Um videoclipe interativo em ASCII para **world.execute(me);**, da Mili. O planet
 
 ![Trechos das animações renderizadas pelo player](preview.gif)
 
-A prévia reúne 14 trechos curtos. A reprodução completa usa uma tela de 1280 × 720 que se ajusta à janela. Há efeitos de brilho e distorção. Pressione **C** para desligar as linhas de varredura, o brilho e as falhas de imagem.
+A prévia reúne 19 trechos curtos. Além das cenas matemáticas, ela atravessa as variações narrativas de união, isolamento, restauração, jaula final, eclipse reverso e encerramento. A reprodução completa usa uma tela de 1280 × 720 que se ajusta à janela. Há efeitos de brilho e distorção. Pressione **C** para desligar as linhas de varredura, o brilho e as falhas de imagem.
 
 ## Abrir no Windows
 
