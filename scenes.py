@@ -1,0 +1,214 @@
+"""Choreography evaluated from the song clock, including particle trajectories."""
+from bisect import bisect_right
+from math import pi, tau, cos, sin, exp, sqrt
+
+import pygame as pg
+
+from cosmos import DUST, cosmos
+from painter import Painter, CYAN, PINK, MINT, GOLD, BLUE, RED, WHITE, VIOLET, DIM, shade
+from playback import Cue
+import geometry
+import portraits
+
+HITS = (147.52,148.59,149.78,150.64,151.53,152.43,153.32,154.31,155.20,156.18,157.12,158.02)
+
+
+def rain(p: Painter, t: float, error: bool = False) -> None:
+    for i in range(64):
+        u,v,w = DUST[i]
+        x = 78+i*18
+        y = (t*(48+u*145)+700*v)%660
+        for j in range(12):
+            row = y-16*j
+            if 85 < row < 540:
+                ink = (VIOLET, PINK, RED) if error else (BLUE, CYAN, MINT)
+                col = shade(ink[i%3], (.14+.42*(1-j/12)) if j else .85)
+                p.glyph("01/$%X"[(i*37+j+int(t*4*w))%6],x,row,14,col)
+
+
+def boot(p: Painter, key: str, t: float, progress: float, level: float) -> None:
+    rain(p,t)
+    if key == "objects":
+        for k, ink in enumerate((CYAN,PINK)):
+            cx = 412+456*k
+            for i in range(400):
+                a = tau*i/400+t
+                r = 126+12*sin(a*5+t*3)
+                p.dot(ink,cx+r*cos(a),310+r*sin(a),2)
+            pg.draw.circle(p.screen,(6,11,28),(cx,310),102)
+            p.text("YOU" if k else "ME",cx,310,66,ink)
+        p.line(WHITE,(555,310),(726,310))
+        p.text("+",640,310,45,GOLD)
+        return
+    for i in range(120):
+        a = tau*i/120+t*.28
+        r = 175+level*9+5*sin(i+t*4)
+        col = CYAN if i/120 < progress else (45,64,119)
+        p.line(col,(640+r*cos(a),310+r*sin(a)),(640+(r+14)*cos(a),310+(r+14)*sin(a)),3)
+    pg.draw.circle(p.screen,(5,9,28),(640,310),165)
+    if key == "boot":
+        for i in range(240):
+            a = -1.13+(tau-.88)*i/240
+            p.glyph("#",640+102*cos(a),321+102*sin(a),20,CYAN if i<120 else PINK)
+        p.line(WHITE,(640,184),(640,307),14)
+    else:
+        p.text("MEMORY" if key == "memory" else "SERVER",640,270,30,MINT)
+        p.text(f"{progress:.0%}",640,337,76,WHITE)
+        p.text("SYSTEM ONLINE",640,399,17,PINK)
+
+
+def waves(p: Painter, t: float, level: float) -> None:
+    for j,c in enumerate((VIOLET,PINK,WHITE,CYAN,BLUE)):
+        points = []
+        for i in range(-275,276):
+            x = i*2
+            amp = (85+96*level)*cos(x*.0027)*cos(x*.007+2*t)
+            y = amp*sin(x*.023-7*t+j*.44)+11*(j-2)
+            points.append((640+x,310+y))
+            if i%9 == 0:
+                p.glyph("~",640+x,310+y,20,c)
+        pg.draw.aalines(p.screen,c,False,points)
+
+
+def heart(p: Painter, key: str, t: float, progress: float, level: float) -> None:
+    split = key == "break"
+    crack = 125*progress if split else 0.
+    scatter = 0.
+    if key == "shatter":
+        scatter = sin(progress*pi)**2 if t < 125 else progress**1.4
+    elif split:
+        scatter = .025*progress
+    if key in ("break","heart"):
+        waves(p,t,.18)
+    size = (12.4+level*1.4)*(1-.28*scatter)
+    for i,(u,v,w) in enumerate(DUST):
+        a = u*tau
+        k = (1 if i%4 == 0 else sqrt(v))*size
+        x = 16*sin(a)**3*k
+        y = -(13*cos(a)-5*cos(2*a)-2*cos(3*a)-cos(4*a)+2)*k
+        side = 1 if x > 12*sin(y*.08) else -1
+        x += side*crack
+        y += side*crack*.14
+        angle = w*tau+t*.44
+        d = scatter*(95+610*v)
+        dx,dy = d*cos(angle), d*sin(angle)*.66+d*d*.00019
+        c = (CYAN if side<0 else PINK) if i%4 else WHITE
+        if scatter > .2 and i%3 == 0:
+            p.line(shade(c,.45),(640+x+dx*.9,310+y+dy*.9),(640+x+dx,310+y+dy))
+        char = "01+*"[i%4] if scatter>.2 else "#+:.@"[i%5]
+        p.glyph(char,640+x+dx,310+y+dy,15 if i%4==0 else 12,c)
+    if split:
+        p.text("[ ME ]",263-crack,225,20,CYAN)
+        p.text("[ YOU ]" if progress<.8 else "[ --- ]",1017+crack,225,20,PINK)
+
+
+def eye(p: Painter, t: float, fault: bool) -> None:
+    if fault:
+        rain(p,t,True)
+    aperture = 1-.94*max(0,cos(t*2.9))**26
+    center = 640+78*sin(2*t)
+    for i in range(-42,43):
+        x = 10*i
+        h = (1-(i/42)**2)*164*aperture
+        for sign in (-1,1):
+            p.glyph("#",640+x,310+h*sign,19,PINK if fault else WHITE)
+        for j in range(-int(h//10),int(h//10)+1):
+            y = j*10
+            r = sqrt((640+x-center)**2+y*y)
+            if r < 46 or (r > 125 and (j+i)%4):
+                continue
+            shift = sin(t*30+j)*42 if fault and j%4 == 0 else 0
+            c = (RED if fault else CYAN) if r<125 else (91,49,131)
+            if r<82:
+                c = GOLD if fault else PINK
+            p.glyph("@#+:."[int(t*7+r*.12)%5],640+x+shift,310+y,15,c)
+    p.text("!" if fault else "+",center,310,44,GOLD)
+    if fault:
+        p.text("E_ARGUMENT",247,154,22,RED)
+        p.text("ACCESS DENIED",1044,477,22,RED)
+
+
+def cage(p: Painter, t: float, progress: float) -> None:
+    for i in range(30):
+        a = i*tau/30+t*.68
+        x = 640+195*cos(a)
+        y = 310+55*sin(a)
+        ink = CYAN if x < 640 else PINK
+        p.line(shade(ink,.24 if sin(a)<0 else .72),(x,y-145),(x,y+145),2)
+        for j in (-1,1):
+            p.glyph("#",x,y+145*j,19,ink)
+    for y in (165,455):
+        pg.draw.ellipse(p.screen,WHITE,(445,y-55,390,110),1)
+    p.text(" (o) ",640,268,36,WHITE)
+    p.text("/|\\",640,310,36,WHITE)
+    p.text("/ \\",640,352,36,WHITE)
+    p.text("[ ME ]",640,395,19,GOLD)
+    for i in range(23):
+        p.dot(shade(PINK,1-i/25),906+222*progress-8*i,290-160*progress+13*sin(t*6-i*.3),2)
+    p.text("YOU",955+222*progress,290-160*progress,24,PINK)
+
+
+def execution(p: Painter, key: str, t: float, age: float) -> None:
+    n = max(1,bisect_right(HITS,t))
+    delay = t-HITS[n-1] if key == "execute" else age
+    if key == "count":
+        delay = age%.435
+    final = key == "final"
+    scale = 1-exp(-4*delay)
+    for i,(u,v,w) in enumerate(DUST[:1600 if final else 440]):
+        a = tau*u+.2*n
+        r = 65+v*(780 if final else 520)*scale
+        c = (GOLD,PINK,CYAN,WHITE)[i%4] if final else (RED,PINK,GOLD)[i%3]
+        x,y = cos(a)*r,sin(a)*r
+        if i%3:
+            p.line(shade(c,.34+w*.65),(640+x,310+y),(640+x*1.12,310+y*1.12))
+        else:
+            p.glyph("01X"[int(w*3)],640+x,310+y,15,c)
+    for i in range(12):
+        a = tau*i/12-pi/2
+        p.text(f"{i+1:02}",640+204*cos(a),310+202*sin(a),20, GOLD if i<n else DIM)
+    pg.draw.circle(p.screen,RED,(640,310),175,2)
+    if key == "count" and age<2.72:
+        p.text(str(min(6,1+int(age/.435))),640,310,135,WHITE)
+    else:
+        for side in (-1,1):
+            p.line(RED,(640-113*side,197),(640+113*side,423),12)
+            p.line(WHITE,(640-113*side,197),(640+113*side,423),2)
+        pg.draw.rect(p.screen,(15,6,24),(472,278,336,64))
+        p.text("EXECUTE",640,310,58,WHITE)
+
+
+def draw(p: Painter, cue: Cue, t: float, age: float, progress: float, level: float) -> float:
+    key = cue.key
+    p.sky(t)
+    p.screen.set_clip((0,74,1280,470))
+    if key in {"points","circle","sine","current","orbit","algebra"}:
+        geometry.draw(p,key,t,progress,level)
+    elif key in {"eggplant","tomato","cat"}:
+        portraits.draw(p,key,t,progress,level)
+    elif key in {"planet","globe","eclipse","tunnel"}:
+        cosmos(p,key,t,progress,level)
+    elif key in {"boot","objects","memory","server"}:
+        boot(p,key,t,progress,level)
+    elif key in {"eye","fault"}:
+        eye(p,t,key=="fault")
+    elif key == "pulse":
+        waves(p,t,level)
+    elif key in {"heart","break","shatter","union"}:
+        heart(p,"heart" if key=="union" else key,t,progress,level)
+    elif key == "cage":
+        cage(p,t,progress)
+    elif key in {"execute","final","count"}:
+        execution(p,key,t,age)
+    elif key == "swarm":
+        for i in range(60):
+            x,y = 163+(i%10)*106,126+(i//10)*72
+            lost = i<(progress-.35)*96
+            p.text(" X " if lost else "(@)",x,y,23,RED if lost else CYAN)
+            p.text("..." if lost else "/|\\",x,y+22,21,VIOLET if lost else PINK)
+    elif key == "end":
+        p.text("> _" if int(t*2)%2 else ">  ",640,310,46,MINT)
+    else:
+        raise ValueError(f"Unknown animation: {key}")
+    p.screen.set_clip(None)
+    return .75 if key == "fault" else .35 if key in {"execute","shatter","final"} else 0.
