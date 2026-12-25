@@ -152,11 +152,11 @@ namespace Execute.SingAlone_Me_
             return y%2 == 0 ? C.Cyan : C.Green;
         }
 
-        public static void Welcome()
+        public static void Welcome(bool preview)
         {
             int y = 0;
             C original = Console.ForegroundColor;
-            foreach (string line in Read("user"))
+            foreach (string line in Timeline.Personal(preview) ? Timeline.BootArt("user", Console.WindowWidth) : Read("user"))
             {
                 int start = 0;
                 while (start < line.Length)
@@ -174,9 +174,9 @@ namespace Execute.SingAlone_Me_
             Console.ForegroundColor = original;
         }
 
-        public static void Draw(Stage s, Cue cue, double t, double progress)
+        public static void Draw(Stage s, Cue cue, double t, double progress, string[] custom = null)
         {
-            string[] art = Read(cue.Art);
+            string[] art = custom ?? Read(cue.Art);
             int width = 0;
             foreach (string line in art) width = Math.Max(width, line.Length);
             int rows = Math.Min(art.Length, s.Height - 6);
